@@ -150,12 +150,12 @@
 }
 
 // vertical tabs
-@height_large: 24000px;
 .pccv .pcc-tab-pane.pcc-tab-vertical{
     top: 29px;
-    height: @height_large;
+    bottom: @tools_height;
+    height: auto;
     width: @tabpane_vertical_width;
-    padding: 0 7px;
+    padding: 0 @vertical_pane_padding;
 
     &.pcc-right { left: auto; }
     &.pcc-left { right: auto; }
@@ -163,6 +163,186 @@
     .pcc-pull-right { float: none; }
     .pcc-left { height: auto; }
     .pcc-separator { display: none; }
+
+    .pcc-select.pcc-redaction-tool-dropdown {
+        width: 26px;
+        height: auto;
+
+        .pcc-label {
+            width: 26px;
+        }
+
+        .pcc-label .pcc-icon {
+            float: none;
+            width: 26px;
+        }
+
+        .pcc-redaction-dropdown-toggle {
+            position: relative;
+            top: auto;
+            right: auto;
+            width: 26px;
+            height: 10px;
+        }
+
+        .pcc-arrow-down {
+            left: 8px;
+            right: auto;
+            top: 2px;
+        }
+
+        .pcc-dropdown {
+            top: 0;
+            left: ~"calc(100% + @{vertical_pane_padding})";
+        }
+    }
+
+    &.pcc-right {
+        .pcc-select.pcc-redaction-tool-dropdown .pcc-dropdown {
+            left: auto;
+            right: ~"calc(100% + @{vertical_pane_padding})";
+        }
+    }
+}
+
+.pccv #pcc-view-toolbar.pcc-tab-vertical,
+.pccv #pcc-annotate-toolbar.pcc-tab-vertical,
+.pccv #pcc-esign-toolbar.pcc-tab-vertical {
+    padding: 0 0 0 6px;
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: @background_mid;
+        border-radius: 3px;
+    }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .pccv #pcc-view-toolbar.pcc-tab-vertical,
+    .pccv #pcc-annotate-toolbar.pcc-tab-vertical,
+    .pccv #pcc-esign-toolbar.pcc-tab-vertical {
+        scrollbar-width: thin;
+        scrollbar-color: @background_mid transparent;
+    }
+}
+
+.desktopView({
+    .pccv .pcc-tab-pane.pcc-tab-vertical#pcc-search-toolbar {
+        width: @vertical_search_width;
+        height: @vertical_search_height;
+        bottom: auto;
+
+        .pcc-left {
+            float: none;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            width: 100%;
+        }
+
+        .pcc-search-group-input {
+            order: 1;
+            flex: 0 0 100%;
+            display: block;
+            width: 100%;
+            height: @tabpane_height;
+            margin: 0;
+        }
+
+        .pcc-search-menu-button {
+            order: 2;
+        }
+
+        .pcc-search-group-buttons {
+            order: 3;
+            display: flex;
+            margin: 0 0 0 6px;
+
+            button {
+                margin: 0 2px 0 0;
+            }
+        }
+
+        .pcc-advanced-search-group {
+            order: 4;
+            flex: 0 0 100%;
+            display: flex;
+            margin: 4px 0 0;
+        }
+
+        .pcc-dropdown.pcc-dropdown-search-box {
+            top: @tabpane_height;
+            left: @vertical_pane_padding;
+            width: (@vertical_search_width - (2 * @vertical_pane_padding));
+        }
+    }
+});
+
+.mobileView({
+    .pccv .pcc-tab-pane.pcc-tab-vertical .pcc-search-group-input {
+        position: absolute;
+        top: 0;
+        left: 100%;
+        right: auto;
+        width: @vertical_search_width;
+        height: @tabpane_height;
+        background: @background_offwhite;
+
+        .box-shadow(0 0 4px 1px rgba(0, 0, 0, 0.4));
+    }
+
+    .pccv .pcc-tab-pane.pcc-tab-vertical.pcc-right .pcc-search-group-input {
+        left: auto;
+        right: 100%;
+    }
+
+    .pccv .pcc-tab-pane.pcc-tab-vertical .pcc-dropdown.pcc-dropdown-search-box {
+        top: @tabpane_height;
+        left: @tabpane_vertical_width;
+        width: @vertical_search_width;
+    }
+
+    .pccv .pcc-tab-pane.pcc-tab-vertical.pcc-right .pcc-dropdown.pcc-dropdown-search-box {
+        left: auto;
+        right: @tabpane_vertical_width;
+    }
+
+    .pccv .pcc-tab-pane.pcc-tab-vertical .pcc-search-group-buttons {
+        display: block;
+        position: relative;
+        right: auto;
+        margin: 0 -1px;
+
+        button:not(.pcc-hide) {
+            display: block;
+            margin-bottom: 2px;
+        }
+    }
+
+    .pccv .pcc-tab-pane.pcc-tab-vertical .pcc-advanced-search-group {
+        display: block;
+        margin: 0;
+    }
+});
+
+.pccv .pcc-image-tools-panel.pcc-popout-vertical,
+.pccv .pcc-attachments-panel.pcc-popout-vertical {
+    top: @tabset_height;
+    left: @tabpane_vertical_width;
+
+    &.pcc-popout-right {
+        left: auto;
+        right: @tabpane_vertical_width;
+    }
 }
 
 // mobile overflow buttons on tab panes
@@ -228,9 +408,6 @@
         min-height: 40px;
     }
 
-    .pccv .pcc-tab-pane.pcc-tab-vertical {
-        height: @height_large;
-    }
 
     .pccv .pcc-mobile-overflow-trigger { display: inline-block; }
     .pccv .pcc-mobile-overflow {

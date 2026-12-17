@@ -36,6 +36,13 @@
 .pccv [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary {
     padding-left: (@dialog_width * 2);
 }
+.pccv [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-left {
+    padding-left: ((@dialog_width * 2) + @tabpane_vertical_width);
+}
+.pccv [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-right {
+    padding-left: (@dialog_width * 2);
+    padding-right: @tabpane_vertical_width;
+}
 .pccv .pcc-dialog.pcc-open.pcc-open-as-secondary {
     margin-left: @dialog_width;
 }
@@ -51,7 +58,61 @@
     left: @tabpane_vertical_width;
 }
 
+.desktopView({
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ .pcc-dialog.pcc-vertical-offset-left {
+        left: @vertical_search_width;
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ .pcc-dialog.pcc-dialog-search.pcc-vertical-offset-left {
+        left: 0;
+        top: (@tabset_height + @vertical_search_height);
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ .pcc-dialog.pcc-open-as-secondary.pcc-vertical-offset-left:has(~ .pcc-dialog-search.pcc-open) {
+        left: 0;
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ [data-pcc-pagelist].pcc-vertical-offset-left {
+        padding-left: @vertical_search_width;
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ [data-pcc-pagelist].pcc-dialog-offset.pcc-vertical-offset-left {
+        padding-left: (@vertical_search_width + @dialog_width);
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-left {
+        padding-left: (@vertical_search_width + (@dialog_width * 2));
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ .pcc-dialog-search.pcc-open ~ [data-pcc-pagelist].pcc-dialog-offset.pcc-vertical-offset-left:not(.pcc-dialog-offset-secondary) {
+        padding-left: @vertical_search_width;
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical:not(.pcc-right) ~ .pcc-dialog-search.pcc-open ~ [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-left {
+        padding-left: (@dialog_width * 2);
+    }
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical.pcc-right ~ [data-pcc-pagelist].pcc-vertical-offset-right {
+        padding-right: @vertical_search_width;
+    }
+});
+
 .mobileView({
+
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical ~ .pcc-dialog.pcc-dialog-search.pcc-vertical-offset-left,
+    .pccv #pcc-search-toolbar.pcc-open.pcc-tab-vertical ~ .pcc-dialog.pcc-dialog-search.pcc-vertical-offset-right {
+        top: (@tabset_height + @tabpane_height);
+    }
+
+    .pccv [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-left {
+        padding-left: @tabpane_vertical_width;
+    }
+
+    .pccv [data-pcc-pagelist].pcc-dialog-offset.pcc-dialog-offset-secondary.pcc-vertical-offset-right {
+        padding-left: 0;
+        padding-right: @tabpane_vertical_width;
+    }
+
 
     .pccv .pcc-dialog.pcc-vertical-offset-left,
     .pccv .pcc-dialog.pcc-vertical-offset-right {

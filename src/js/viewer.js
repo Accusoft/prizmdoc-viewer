@@ -1982,7 +1982,8 @@ var PCCViewer = window.PCCViewer || {};
                     $elTabItem = viewer.$dom.find('.pcc-tab-item'),
                     $elDialogs = viewer.viewerNodes.$dialogs,
                     $elContextMenu = viewer.$dom.find('.pcc-context-menu'),
-                    $thisTabPane = $el.parents('.pcc-tab').find('.pcc-tab-pane'),
+                    targetTabPaneId = $el.attr('aria-controls'),
+                    $thisTabPane = targetTabPaneId ? $('#' + targetTabPaneId) : $(),
                     menuItemHeight = $elTrigger.height(),
                     menuIncr = menuItemHeight,
                     windowWidth = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth,
@@ -2010,8 +2011,7 @@ var PCCViewer = window.PCCViewer || {};
                 $el.addClass('pcc-active');
                 $('.pcc-tab-pane').removeClass('pcc-open');
 
-                var targetTabPaneId = $el.attr('aria-controls');
-                $(`#${targetTabPaneId}`).addClass('pcc-open');
+                $thisTabPane.addClass('pcc-open');
 
                 // Add offset to dialogs, context menu, pagelist
                 if ($thisTabPane.hasClass('pcc-tab-vertical pcc-right')) {
@@ -3322,7 +3322,7 @@ var PCCViewer = window.PCCViewer || {};
         // Enable/disable features based on viewer configuration uiElements options
         function setUIElements() {
             var $firstTabItem = viewer.viewerNodes.$navTabs.eq(0).find('.pcc-tab-item'),
-                $firstTabPane = $firstTabItem.next('.pcc-tab-pane'),
+                $firstTabPane,
                 $elDialogs = viewer.viewerNodes.$dialogs,
                 $elContextMenu = viewer.viewerNodes.$contextMenu,
                 leftOffsetClass = 'pcc-vertical-offset-left',
@@ -3358,7 +3358,8 @@ var PCCViewer = window.PCCViewer || {};
             // Activate the first tab item and show its tab pane.
             $firstTabItem.addClass('pcc-active');
             var firstTabPaneId = $firstTabItem.attr('aria-controls');
-            $(`#${firstTabPaneId}`).addClass('pcc-open');
+            $firstTabPane = firstTabPaneId ? viewer.$dom.find('#' + firstTabPaneId) : $();
+            $firstTabPane.addClass('pcc-open');
 
             // Offset the page list if the first tab has a vertical menu
             if ($firstTabPane.hasClass('pcc-tab-vertical')) {
@@ -3374,6 +3375,18 @@ var PCCViewer = window.PCCViewer || {};
                     viewer.viewerNodes.$pageList.removeClass(rightOffsetClass).addClass(leftOffsetClass);
                 }
             }
+
+            viewer.$dom.find('[data-pcc-image-tools-panel], [data-pcc-attachments-panel]').each(function() {
+                var $panel = $(this),
+                    $pane = $panel.closest('.pcc-tab-pane.pcc-tab-vertical');
+
+                if ($pane.length) {
+                    $panel
+                        .addClass('pcc-popout-vertical')
+                        .toggleClass('pcc-popout-right', $pane.hasClass('pcc-right'))
+                        .appendTo(viewer.$dom);
+                }
+            });
 
             // Turn markup layer features on or off
             if (options.annotationsMode === viewer.annotationsModeEnum.LayeredAnnotations) {
@@ -3600,6 +3613,34 @@ var PCCViewer = window.PCCViewer || {};
         function getCurrentMouseTool() {
             var currentToolName = viewer.viewerControl.getCurrentMouseTool();
             return PCCViewer.MouseTools.getMouseTool(currentToolName);
+        }
+
+        function bindPopoutKeyboard($panel, $trigger, close) {
+            $panel
+                .off('.pccPopout')
+                .on('keydown.pccPopout', function(ev) {
+                    if (ev.key === 'Escape') {
+                        ev.stopPropagation();
+                        close();
+                    } else if (/^Arrow/.test(ev.key)) {
+                        ev.stopPropagation();
+                    }
+                })
+                .on('focusout.pccPopout', function() {
+                    setTimeout(function() {
+                        var active = document.activeElement;
+
+                        if (active && active !== document.body && active !== $panel[0] &&
+                            !$.contains($panel[0], active) && !$trigger.is(active)) {
+                            close();
+                        }
+                    }, 0);
+                });
+        }
+
+        function popoutHasFocus($panel) {
+            var active = document.activeElement;
+            return $panel.length > 0 && ($panel[0] === active || $.contains($panel[0], active));
         }
 
         // Add class to offset pagelist when vertical dialogs are present
@@ -4665,7 +4706,7 @@ var PCCViewer = window.PCCViewer || {};
             // Updates state of main PII redact button in filter panel
             var updatePiiRedactButtonState = function() {
                 var $checkedItems = $piiFilterEntitiesContainer.find('[data-pcc-checkbox].pcc-checked'),
-                    $allItems = $piiFilterEntitiesContainer.find('[data-pcc-checkbox'),
+                    $allItems = $piiFilterEntitiesContainer.find('[data-pcc-checkbox]'),
                     lang = PCCViewer.Language.data.piiFilterActions || {},
                     redactSelectedText = lang.redactSelectedPii,
                     redactAllText = lang.redactAllPii;
@@ -13421,17 +13462,29 @@ var PCCViewer = window.PCCViewer || {};
                 var $imageToolsPanel = viewer.$dom.find('[data-pcc-image-tools-panel]');
                 if ($imageToolsPanel.length > 0) {
                     $imageToolsPanel.css("display", "block");
+                    if ($imageToolsPanel.hasClass('pcc-popout-vertical')) {
+                        $imageToolsPanel.focus();
+                        bindPopoutKeyboard($imageToolsPanel, viewer.viewerNodes.$imageTools, closePanel);
+                    }
                     $(document).mouseup(hidePanel);
                 }
+            }
+
+            function closePanel() {
+                var $imageToolsPanel = viewer.$dom.find('[data-pcc-image-tools-panel]');
+                viewer.viewerNodes.$imageTools.removeClass('pcc-active');
+                if ($imageToolsPanel.hasClass('pcc-popout-vertical') && popoutHasFocus($imageToolsPanel)) {
+                    viewer.viewerNodes.$imageTools.focus();
+                }
+                $imageToolsPanel.off('.pccPopout').css("display", "none");
+                $(document).unbind('mouseup', hidePanel);
             }
 
             function hidePanel(e) {
                 var $imageToolsPanel = viewer.$dom.find('[data-pcc-image-tools-panel]');
                 // if the target of the click isn't the image tools panel nor a descendant of the image tools panel
                 if (!$imageToolsPanel.is(e.target) && $imageToolsPanel.has(e.target).length === 0) {
-                    viewer.viewerNodes.$imageTools.removeClass('pcc-active');
-                    $imageToolsPanel.css("display", "none");
-                    $(document).unbind('mouseup', hidePanel);
+                    closePanel();
                 }
             }
 
@@ -14293,23 +14346,36 @@ var PCCViewer = window.PCCViewer || {};
                 viewer.viewerNodes.$attachments.addClass('pcc-active');
                 if ($attachmentsPanel.length > 0) {
                     $attachmentsPanel.css("display", "block");
-                    const desirableLeftOffset = 185;
-                    const overflow = $(window).width() - (desirableLeftOffset + $attachmentsPanel[0].offsetWidth);
-                    if (overflow < 0) {
-                        $attachmentsPanel.css('left', desirableLeftOffset + overflow + 'px');
+                    if ($attachmentsPanel.hasClass('pcc-popout-vertical')) {
+                        $attachmentsPanel.css('left', '');
+                        $attachmentsPanel.focus();
+                        bindPopoutKeyboard($attachmentsPanel, viewer.viewerNodes.$attachments, closePanel);
                     } else {
-                        $attachmentsPanel.css('left', desirableLeftOffset + 'px');
+                        const desirableLeftOffset = 185;
+                        const overflow = $(window).width() - (desirableLeftOffset + $attachmentsPanel[0].offsetWidth);
+                        if (overflow < 0) {
+                            $attachmentsPanel.css('left', desirableLeftOffset + overflow + 'px');
+                        } else {
+                            $attachmentsPanel.css('left', desirableLeftOffset + 'px');
+                        }
                     }
                     $(document).mouseup(hidePanel);
                 }
             }
 
+            function closePanel() {
+                viewer.viewerNodes.$attachments.removeClass('pcc-active');
+                if ($attachmentsPanel.hasClass('pcc-popout-vertical') && popoutHasFocus($attachmentsPanel)) {
+                    viewer.viewerNodes.$attachments.focus();
+                }
+                $attachmentsPanel.off('.pccPopout').css("display", "none");
+                $(document).unbind('mouseup', hidePanel);
+            }
+
             function hidePanel(e) {
                 // if the target of the click isn't the attachments panel nor a descendant of the attachments panel
                 if (!e || (!$attachmentsPanel.is(e.target) && $attachmentsPanel.has(e.target).length === 0)) {
-                    viewer.viewerNodes.$attachments.removeClass('pcc-active');
-                    $attachmentsPanel.css("display", "none");
-                    $(document).unbind('mouseup', hidePanel);
+                    closePanel();
                 }
             }
 
